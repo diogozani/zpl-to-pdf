@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiqueta ZPL para PDF · Ideal Cooler</title>
+<link rel="icon" type="image/png" href="/etiquetas/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: duas colunas — entrada (ZPL + opções) à esquerda, prévia da etiqueta à direita. Empilha no celular. */
+:root{
+  /* Marca Ideal Cooler: ciano #01B7DE + cinza #969696 do logotipo */
+  --brand:#01b7de; --brand-deep:#0096b8; --brand-soft:#e4f6fb;
+  --bg:#f3f6f8; --panel:#ffffff; --fg:#2b2f33; --muted:#6f767c; --line:#d6dde2;
+  --accent:var(--brand-deep); --accent-fg:#ffffff; --ok:#1d7a4a; --warn:#9a5b00; --err:#b2322b;
+  --display:"Quicksand","IBM Plex Sans",system-ui,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --brand-soft:#0e2a33; --bg:#15191c; --panel:#1e2327; --fg:#e8ecee; --muted:#9aa3aa; --line:#343b41;
+  --accent:#2cc8ea; --accent-fg:#06202a; --ok:#5fcc8f; --warn:#e2a23f; --err:#f07a72; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --brand-soft:#0e2a33; --bg:#15191c; --panel:#1e2327; --fg:#e8ecee; --muted:#9aa3aa; --line:#343b41;
+  --accent:#2cc8ea; --accent-fg:#06202a; --ok:#5fcc8f; --warn:#e2a23f; --err:#f07a72; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);
+  padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.topbar{max-width:1100px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:3px solid var(--brand)}
+.topbar img{height:34px;width:auto;display:block}
+.topbar .tag{font:600 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--brand-deep);background:var(--brand-soft);padding:7px 11px;border-radius:999px}
+header{max-width:1100px;margin:0 auto 20px}
+h1{font:700 26px/1.2 var(--display);margin:0 0 6px;text-wrap:balance;color:var(--fg)}
+h1 span{color:var(--brand)}
+header p{margin:0;color:var(--muted);max-width:65ch}
+label.lbl{font-family:var(--display)}
+.panel{border-top:3px solid var(--brand)}
+.preview img{box-shadow:0 2px 10px rgba(1,183,222,.25)}
+button.primary{background:var(--brand);color:#ffffff;border-color:var(--brand)}
+button.primary:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
+footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+main{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:14px}
+label.lbl{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+textarea{width:100%;min-height:220px;resize:vertical;font:13px/1.45 var(--mono);color:var(--fg);background:var(--bg);
+  border:1px solid var(--line);border-radius:6px;padding:10px}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.drop{border:1.5px dashed var(--line);border-radius:6px;padding:10px 12px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.drop.over{border-color:var(--accent);color:var(--accent)}
+.drop input{font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+select,input[type=number]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input[type=number]{font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border-radius:6px;padding:10px 16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:13px;color:var(--muted);min-height:1.5em}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)} .status.warn{color:var(--warn)}
+.meta{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta b{color:var(--fg);font-weight:600}
+.preview{flex:1;display:flex;align-items:flex-start;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px;min-height:320px;overflow:auto}
+.preview img{max-width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.preview .empty{color:var(--muted);font-size:14px;text-align:center;align-self:center;max-width:32ch}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nav span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+a.download{display:inline-block;font-weight:600;color:var(--accent)}
+footer{max-width:1100px;margin:20px auto 0;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img src="/etiquetas/logo.png" alt="Ideal Cooler" width="700" height="129">
+  <span class="tag">Ferramentas internas</span>
+</div>
+<header>
+  <h1>Etiqueta ZPL <span>para PDF</span></h1>
+  <p>Cole o ZPL que o marketplace gerou (ou abra o arquivo .zpl/.txt), confira a prévia e baixe o PDF para imprimir em qualquer impressora.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div>
+      <label class="lbl" for="zpl">Código ZPL</label>
+      <textarea id="zpl" spellcheck="false" placeholder="^XA ... ^XZ">^XA
+^CI28
+^FO40,40^GB720,1120,3^FS
+^FO70,70^A0N,34,34^FDIDEAL COOLER AUTOPECAS^FS
+^FO70,115^A0N,24,24^FDRemetente: Rua Exemplo, 123 - Sao Paulo/SP^FS
+^FO40,160^GB720,3,3^FS
+^FO70,190^A0N,28,28^FDDESTINATARIO^FS
+^FO70,230^A0N,36,36^FDMaria da Silva^FS
+^FO70,280^A0N,26,26^FDAv. Brasil, 1500 - Ap 42^FS
+^FO70,315^A0N,26,26^FDCuritiba/PR - 80000-000^FS
+^FO70,420^BY3,2,120^BCN,120,Y,N,N^FDBR123456789BR^FS
+^FO70,620^A0N,26,26^FDPedido: 2026-10-15-0001^FS
+^FO70,660^A0N,26,26^FDVolume 1/1 - 0,850 kg^FS
+^FO520,900^BQN,2,8^FDQA,https://idealcooler.com.br^FS
+^XZ</textarea>
+    </div>
+
+    <div class="drop" id="drop">
+      <span>Ou arraste o .zip do marketplace (ou um .zpl / .txt / .prn) aqui</span>
+      <input type="file" id="file" accept=".zip,.zpl,.txt,.prn,.zpl2,text/plain,application/zip">
+    </div>
+
+    <div class="row">
+      <div>
+        <label class="lbl" for="preset">Tamanho</label>
+        <select id="preset">
+          <option value="100x150" selected>10 × 15 cm (padrão Shopee / ML)</option>
+          <option value="100x100">10 × 10 cm</option>
+          <option value="100x75">10 × 7,5 cm</option>
+          <option value="80x60">8 × 6 cm</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="w">Largura (mm)</label>
+        <input type="number" id="w" value="100" min="10" max="380" step="1">
+      </div>
+      <div>
+        <label class="lbl" for="h">Altura (mm)</label>
+        <input type="number" id="h" value="150" min="10" max="380" step="1">
+      </div>
+      <div>
+        <label class="lbl" for="dpi">Resolução</label>
+        <select id="dpi">
+          <option value="8" selected>203 dpi (8 dpmm)</option>
+          <option value="12">300 dpi (12 dpmm)</option>
+          <option value="6">152 dpi (6 dpmm)</option>
+          <option value="24">600 dpi (24 dpmm)</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl" for="rot">Rotação</label>
+        <select id="rot">
+          <option value="0" selected>0°</option>
+          <option value="90">90°</option>
+          <option value="180">180°</option>
+          <option value="270">270°</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="btnPreview" type="button">Gerar prévia</button>
+      <button id="btnPdf" type="button">Baixar PDF</button>
+      <a class="download" id="dl" hidden download="etiqueta.pdf">Salvar etiqueta.pdf</a>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="actions" id="extras"></div>
+    <div class="meta">
+      <span>Etiquetas no código: <b id="count">0</b></span>
+      <span>Tamanho enviado: <b id="inches">—</b></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="nav">
+      <label class="lbl" style="margin:0">Prévia</label>
+      <div class="actions">
+        <button id="prev" type="button" disabled>&lsaquo;</button>
+        <span id="pos">—</span>
+        <button id="next" type="button" disabled>&rsaquo;</button>
+      </div>
+    </div>
+    <div class="preview" id="preview"><div class="empty">Clique em “Gerar prévia” para renderizar a primeira etiqueta.</div></div>
+  </section>
+</main>
+
+<footer><span>Ideal Cooler Autopeças · ferramenta interna de expedição</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const zpl=$('zpl'), preset=$('preset'), w=$('w'), h=$('h'), dpi=$('dpi'), rot=$('rot');
+  const status=$('status'), count=$('count'), inches=$('inches'), preview=$('preview');
+  const extras=$('extras'), btnPreview=$('btnPreview'), btnPdf=$('btnPdf'), dl=$('dl'), prev=$('prev'), next=$('next'), pos=$('pos');
+  let index=0, total=0, lastUrl=null;
+
+  function setStatus(msg, cls){ status.textContent=msg; status.className='status'+(cls?' '+cls:''); }
+  function mmToIn(mm){ return Math.round((Number(mm)/25.4)*100)/100; }
+  function sizePath(){ return mmToIn(w.value)+'x'+mmToIn(h.value); }
+  function countLabels(){ const m=zpl.value.match(/\^XZ/gi); return m?m.length:0; }
+  function refreshMeta(){
+    count.textContent=countLabels();
+    inches.textContent=sizePath().replace('x',' × ')+' pol';
+  }
+  function applyPreset(){
+    if(preset.value==='custom') return;
+    const [pw,ph]=preset.value.split('x'); w.value=pw; h.value=ph; refreshMeta();
+  }
+  function markCustom(){ preset.value='custom'; refreshMeta(); }
+
+  function validate(){
+    const code=zpl.value.trim();
+    if(!code){ setStatus('Cole um código ZPL primeiro.','err'); return null; }
+    if(!/\^XA/i.test(code)||!/\^XZ/i.test(code)){ setStatus('O código precisa começar com ^XA e terminar com ^XZ.','err'); return null; }
+    const wi=mmToIn(w.value), hi=mmToIn(h.value);
+    if(!(wi>0&&hi>0)||wi>15||hi>15){ setStatus('Tamanho inválido: cada lado deve ter entre 10 e 380 mm.','err'); return null; }
+    return code;
+  }
+
+  async function callLabelary(code, accept, idx){
+    const url='https://api.labelary.com/v1/printers/'+dpi.value+'dpmm/labels/'+sizePath()+'/'+(idx===undefined?'':idx+'/');
+    const res=await fetch(url,{method:'POST',headers:{'Accept':accept,'Content-Type':'application/x-www-form-urlencoded','X-Rotation':rot.value},body:code});
+    if(res.status===429){ throw new Error('Muitas requisições. Aguarde alguns segundos e tente de novo.'); }
+    if(!res.ok){ const t=await res.text(); throw new Error('Não foi possível renderizar a etiqueta (erro '+res.status+'). Confira o código ZPL e tente de novo.'); }
+    const tc=res.headers.get('X-Total-Count'); if(tc) total=Number(tc);
+    const warn=res.headers.get('X-Warnings');
+    return {blob:await res.blob(), warn};
+  }
+
+  async function renderPreview(){
+    const code=validate(); if(!code) return;
+    btnPreview.disabled=true; setStatus('Renderizando etiqueta '+(index+1)+'…');
+    try{
+      const {blob,warn}=await callLabelary(code,'image/png',index);
+      if(lastUrl) URL.revokeObjectURL(lastUrl);
+      lastUrl=URL.createObjectURL(blob);
+      preview.innerHTML=''; const img=new Image(); img.src=lastUrl; img.alt='Etiqueta '+(index+1); preview.appendChild(img);
+      pos.textContent=(index+1)+' / '+total; prev.disabled=index<=0; next.disabled=index>=total-1;
+      setStatus(warn?'Prévia gerada com avisos no ZPL: '+warn:'Prévia gerada.', warn?'warn':'ok');
+    }catch(e){ setStatus(e.message,'err'); }
+    finally{ btnPreview.disabled=false; }
+  }
+
+  async function downloadPdf(){
+    const code=validate(); if(!code) return;
+    btnPdf.disabled=true; dl.hidden=true; setStatus('Gerando PDF com todas as etiquetas…');
+    try{
+      const {blob}=await callLabelary(code,'application/pdf');
+      const url=URL.createObjectURL(blob);
+      const name='etiqueta-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.pdf';
+      dl.href=url; dl.download=name; dl.textContent='Salvar '+name; dl.hidden=false; dl.click();
+      setStatus('PDF pronto ('+total+' etiqueta'+(total===1?'':'s')+'). Se o download não abriu, use o link ao lado.','ok');
+    }catch(e){ setStatus(e.message,'err'); }
+    finally{ btnPdf.disabled=false; }
+  }
+
+  function loadFile(file){
+    if(!file) return;
+    extras.innerHTML='';
+    if(/\.zip$/i.test(file.name)||/zip/.test(file.type)){ loadZip(file); return; }
+    const r=new FileReader();
+    r.onload=()=>{ zpl.value=r.result; index=0; refreshMeta(); setStatus('Arquivo carregado: '+file.name,'ok'); };
+    r.readAsText(file);
+  }
+
+  async function loadZip(file){
+    if(typeof JSZip==='undefined'){ setStatus('Não foi possível abrir o .zip: biblioteca de descompactação não carregou (verifique a internet).','err'); return; }
+    setStatus('Abrindo '+file.name+'…');
+    try{
+      const zip=await JSZip.loadAsync(file);
+      const codes=[], pdfs=[];
+      for(const entry of Object.values(zip.files)){
+        if(entry.dir) continue;
+        const name=entry.name.split('/').pop();
+        if(/\.pdf$/i.test(name)){ pdfs.push({name, blob:await entry.async('blob')}); continue; }
+        if(/\.(txt|zpl|zpl2|prn)$/i.test(name)||!/\./.test(name)){
+          const text=await entry.async('string');
+          if(/\^XA/i.test(text)) codes.push(text.trim());
+        }
+      }
+      if(!codes.length){ setStatus('O .zip não contém nenhum arquivo com código ZPL (^XA ... ^XZ).','err'); return; }
+      zpl.value=codes.join('\n'); index=0; refreshMeta();
+      pdfs.forEach(p=>{
+        const a=document.createElement('a'); a.className='download'; a.href=URL.createObjectURL(new Blob([p.blob],{type:'application/pdf'}));
+        a.download=p.name; a.textContent='Também no zip: '+p.name; extras.appendChild(a);
+      });
+      setStatus('Zip aberto: '+codes.length+' arquivo'+(codes.length===1?'':'s')+' ZPL'+(pdfs.length?' e '+pdfs.length+' PDF (declaração de conteúdo)':'')+'. Clique em “Gerar prévia” ou “Baixar PDF”.','ok');
+    }catch(e){ setStatus('Falha ao abrir o .zip: '+e.message,'err'); }
+  }
+
+  preset.addEventListener('change',applyPreset);
+  w.addEventListener('input',markCustom); h.addEventListener('input',markCustom);
+  zpl.addEventListener('input',()=>{ index=0; refreshMeta(); });
+  btnPreview.addEventListener('click',()=>{ renderPreview(); });
+  btnPdf.addEventListener('click',downloadPdf);
+  prev.addEventListener('click',()=>{ if(index>0){ index--; renderPreview(); } });
+  next.addEventListener('click',()=>{ if(index<total-1){ index++; renderPreview(); } });
+  $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+  const drop=$('drop');
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+  document.addEventListener('paste',e=>{ if(document.activeElement!==zpl){ const t=e.clipboardData.getData('text'); if(/\^XA/i.test(t)){ zpl.value=t; index=0; refreshMeta(); setStatus('ZPL colado.','ok'); } } });
+
+  refreshMeta();
+})();
+</script>
+</body>
+</html>
